@@ -50,6 +50,21 @@ object TestKoshPalette {
     val ErrorSoft = Color(0xFFFEECEC)
     val WarningSoft = Color(0xFFFFF4DF)
     val InfoSoft = Color(0xFFE8F4FA)
+
+    // Podium & Medal colors
+    val RankGold = Color(0xFFD99B00)
+    val RankGoldSoft = Color(0xFFFFF6D6)
+    val RankSilver = Color(0xFF64748B)
+    val RankSilverSoft = Color(0xFFF1F5F9)
+    val RankBronze = Color(0xFFB45309)
+    val RankBronzeSoft = Color(0xFFFFEDD5)
+
+    val DarkRankGold = Color(0xFFFACC15)
+    val DarkRankGoldSoft = Color(0xFF3A3010)
+    val DarkRankSilver = Color(0xFFCBD5E1)
+    val DarkRankSilverSoft = Color(0xFF28303D)
+    val DarkRankBronze = Color(0xFFFB923C)
+    val DarkRankBronzeSoft = Color(0xFF3A2414)
 }
 
 @Immutable
@@ -73,6 +88,12 @@ data class TestKoshColors(
     val errorSoft: Color,
     val warningSoft: Color,
     val infoSoft: Color,
+    val rankGold: Color,
+    val rankGoldSoft: Color,
+    val rankSilver: Color,
+    val rankSilverSoft: Color,
+    val rankBronze: Color,
+    val rankBronzeSoft: Color,
     val onPrimary: Color,
     val header: Color,
     val onHeader: Color,
@@ -101,6 +122,12 @@ data class TestKoshColors(
             errorSoft = TestKoshPalette.ErrorSoft,
             warningSoft = TestKoshPalette.WarningSoft,
             infoSoft = TestKoshPalette.InfoSoft,
+            rankGold = TestKoshPalette.RankGold,
+            rankGoldSoft = TestKoshPalette.RankGoldSoft,
+            rankSilver = TestKoshPalette.RankSilver,
+            rankSilverSoft = TestKoshPalette.RankSilverSoft,
+            rankBronze = TestKoshPalette.RankBronze,
+            rankBronzeSoft = TestKoshPalette.RankBronzeSoft,
             onPrimary = Color.White,
             header = TestKoshPalette.Primary,
             onHeader = Color.White,
@@ -127,6 +154,12 @@ data class TestKoshColors(
             errorSoft = Color(0xFF3A1A1A),
             warningSoft = Color(0xFF3A2C12),
             infoSoft = Color(0xFF12303F),
+            rankGold = TestKoshPalette.DarkRankGold,
+            rankGoldSoft = TestKoshPalette.DarkRankGoldSoft,
+            rankSilver = TestKoshPalette.DarkRankSilver,
+            rankSilverSoft = TestKoshPalette.DarkRankSilverSoft,
+            rankBronze = TestKoshPalette.DarkRankBronze,
+            rankBronzeSoft = TestKoshPalette.DarkRankBronzeSoft,
             onPrimary = Color(0xFF3A0A1B),
             header = TestKoshPalette.DarkSurface,
             onHeader = TestKoshPalette.DarkPrimary,

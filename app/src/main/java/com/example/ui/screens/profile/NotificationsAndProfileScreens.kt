@@ -47,6 +47,7 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.SupportAgent
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -324,6 +325,7 @@ fun ProfileScreen(
     themeMode: AppThemeMode,
     onBack: () -> Unit,
     onOpenSavedQuestions: () -> Unit,
+    onOpenSupport: () -> Unit,
     onLoggedOut: () -> Unit,
 ) {
     val tk = TestKoshTheme.colors
@@ -539,6 +541,10 @@ fun ProfileScreen(
                 border = BorderStroke(1.dp, tk.border),
             ) {
                 Column {
+                    LegalRow(Icons.Rounded.SupportAgent, language.text("सहायता और सुझाव", "Help & Feedback"), tk.primary) {
+                        onOpenSupport()
+                    }
+                    HorizontalDivider(color = tk.border)
                     LegalRow(Icons.Outlined.PrivacyTip, language.text("गोपनीयता नीति", "Privacy Policy"), tk.primary) {
                         openLegal("privacy-policy.html")
                     }

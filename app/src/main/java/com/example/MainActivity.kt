@@ -27,10 +27,12 @@ import com.example.ui.screens.catalog.DailyQuizScreen
 import com.example.ui.screens.catalog.TestCategoryScreen
 import com.example.ui.screens.catalog.TopicSelectionScreen
 import com.example.ui.screens.catalog.TopicTestsScreen
+import com.example.ui.screens.home.AnalyticsScreen
 import com.example.ui.screens.home.HomeViewModel
 import com.example.ui.screens.home.MainShellScreen
 import com.example.ui.screens.profile.NotificationsScreen
 import com.example.ui.screens.profile.ProfileScreen
+import com.example.ui.screens.profile.SupportFeedbackScreen
 import com.example.ui.screens.result.AnswerReviewScreen
 import com.example.ui.screens.result.ResultScreen
 import com.example.ui.screens.revision.RevisionScreen
@@ -116,6 +118,7 @@ private fun TestKoshNavHost(
                         dashboardRepository = container.dashboardRepository,
                         catalogRepository = container.catalogRepository,
                         analyticsRepository = container.analyticsRevisionRepository,
+                        leaderboardRepository = container.leaderboardRepository,
                     )
                 },
             )
@@ -162,6 +165,24 @@ private fun TestKoshNavHost(
                 onOpenAnswerReview = { attemptId, title ->
                     navController.navigate(AppRoute.AnswerReview(attemptId, title))
                 },
+                onOpenAnalytics = { navController.navigate(AppRoute.Analytics) },
+                onOpenSupport = { navController.navigate(AppRoute.Support) },
+            )
+        }
+
+        composable<AppRoute.Analytics> {
+            AnalyticsScreen(
+                repository = container.analyticsRevisionRepository,
+                language = language,
+                onBack = { navController.popBackStack() },
+            )
+        }
+
+        composable<AppRoute.Support> {
+            SupportFeedbackScreen(
+                repository = container.supportRepository,
+                language = language,
+                onBack = { navController.popBackStack() },
             )
         }
 
@@ -182,6 +203,7 @@ private fun TestKoshNavHost(
                 themeMode = themeMode,
                 onBack = { navController.popBackStack() },
                 onOpenSavedQuestions = { navController.navigate(AppRoute.SavedQuestions) },
+                onOpenSupport = { navController.navigate(AppRoute.Support) },
                 onLoggedOut = {
                     navController.navigate(AppRoute.Auth) {
                         popUpTo(0) { inclusive = true }

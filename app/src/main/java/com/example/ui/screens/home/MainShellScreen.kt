@@ -26,8 +26,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.Assignment
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Notifications
@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.Assignment
 import androidx.compose.material.icons.rounded.AssignmentTurnedIn
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Bookmarks
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.HistoryEdu
 import androidx.compose.material.icons.rounded.Home
@@ -44,6 +45,7 @@ import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.SupportAgent
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
@@ -120,6 +122,8 @@ fun MainShellScreen(
     onOpenTestInstructions: (TestListItem) -> Unit,
     onOpenResult: (attemptId: String, testTitle: String) -> Unit,
     onOpenAnswerReview: (attemptId: String, testTitle: String) -> Unit,
+    onOpenAnalytics: () -> Unit,
+    onOpenSupport: () -> Unit,
 ) {
     val tk = TestKoshTheme.colors
     val context = LocalContext.current
@@ -131,7 +135,10 @@ fun MainShellScreen(
     val subjectsState by viewModel.subjectsState.collectAsStateWithLifecycle()
     val myTestsState by viewModel.myTestsState.collectAsStateWithLifecycle()
     val myResultsState by viewModel.myResultsState.collectAsStateWithLifecycle()
-    val analyticsState by viewModel.analyticsState.collectAsStateWithLifecycle()
+    val leaderboardState by viewModel.leaderboardState.collectAsStateWithLifecycle()
+    val leaderboardPeriod by viewModel.leaderboardPeriod.collectAsStateWithLifecycle()
+    val leaderboardMetric by viewModel.leaderboardMetric.collectAsStateWithLifecycle()
+    val selectedLeaderboardTestId by viewModel.selectedLeaderboardTestId.collectAsStateWithLifecycle()
 
     BackHandler {
         if (selectedTab != 0) {
@@ -146,7 +153,7 @@ fun MainShellScreen(
         Triple(language.text("विषय", "Subjects"), Icons.Outlined.MenuBook, Icons.Rounded.MenuBook),
         Triple(language.text("मेरे टेस्ट", "My Tests"), Icons.Outlined.Assignment, Icons.Rounded.Assignment),
         Triple(language.text("परिणाम", "Results"), Icons.Outlined.Analytics, Icons.Rounded.Analytics),
-        Triple(language.text("एनालिटिक्स", "Analytics"), Icons.Outlined.Insights, Icons.Rounded.Insights),
+        Triple(language.text("लीडरबोर्ड", "Leaderboard"), Icons.Outlined.EmojiEvents, Icons.Rounded.EmojiEvents),
     )
 
     val useRail = widthSizeClass == WindowWidthSizeClass.Expanded
@@ -258,8 +265,9 @@ fun MainShellScreen(
                         onOpenDailyQuiz = onOpenDailyQuiz,
                         onOpenRevision = onOpenRevision,
                         onOpenSavedQuestions = onOpenSavedQuestions,
-                        onGoToAnalyticsTab = { selectedTab = 4 },
+                        onGoToAnalyticsTab = onOpenAnalytics,
                         onOpenResult = onOpenResult,
+                        onOpenSupport = onOpenSupport,
                     )
                     1 -> SubjectsTab(
                         state = subjectsState,
@@ -280,10 +288,17 @@ fun MainShellScreen(
                         onOpenResult = onOpenResult,
                         onOpenReview = onOpenAnswerReview,
                     )
-                    4 -> AnalyticsTab(
-                        state = analyticsState,
+                    4 -> LeaderboardTab(
+                        state = leaderboardState,
+                        period = leaderboardPeriod,
+                        metric = leaderboardMetric,
+                        selectedTestId = selectedLeaderboardTestId,
+                        testsState = myTestsState,
                         language = language,
-                        onRetry = viewModel::loadAnalytics,
+                        onSelectPeriod = viewModel::setLeaderboardPeriod,
+                        onSelectMetric = viewModel::setLeaderboardMetric,
+                        onSelectTestFilter = viewModel::setLeaderboardTestFilter,
+                        onRetry = viewModel::loadLeaderboard,
                     )
                 }
             }
@@ -334,6 +349,7 @@ private fun HomeDashboardTab(
     onOpenSavedQuestions: () -> Unit,
     onGoToAnalyticsTab: () -> Unit,
     onOpenResult: (String, String) -> Unit,
+    onOpenSupport: () -> Unit,
 ) {
     val tk = TestKoshTheme.colors
     var tipOffset by rememberSaveable { mutableIntStateOf(0) }
@@ -428,6 +444,12 @@ private fun HomeDashboardTab(
                         language = language,
                         tipOffset = tipOffset,
                         onNextTip = { tipOffset++ },
+                    )
+                }
+                item {
+                    SupportQuickBannerCard(
+                        language = language,
+                        onClick = onOpenSupport,
                     )
                 }
             }
@@ -844,6 +866,75 @@ private fun StudyTipCard(
                 )
             }
             Icon(Icons.AutoMirrored.Rounded.ArrowForwardIos, contentDescription = null, tint = tk.accent, modifier = Modifier.size(14.dp))
+        }
+    }
+}
+
+@Composable
+private fun SupportQuickBannerCard(
+    language: AppLanguage,
+    onClick: () -> Unit,
+) {
+    val tk = TestKoshTheme.colors
+    Surface(
+        color = tk.primarySoft,
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, tk.primary.copy(alpha = 0.25f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .testTag("home_support_banner_card"),
+    ) {
+        Row(
+            modifier = Modifier.padding(15.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(tk.primary),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.SupportAgent,
+                    contentDescription = stringResource(R.string.support_cd),
+                    tint = tk.onPrimary,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = language.text("कोई कमी दिखी या सुझाव है?", "Found a bug or have feedback?"),
+                    color = tk.primary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.5.sp,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = language.text(
+                        "गलत प्रश्न, ऐप बग या नया सुझाव यहाँ भेजें",
+                        "Report issues, wrong questions, or share ideas",
+                    ),
+                    color = tk.textSecondary,
+                    fontSize = 11.5.sp,
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Surface(
+                color = tk.primary,
+                shape = RoundedCornerShape(10.dp),
+            ) {
+                Text(
+                    text = language.text("पूछें", "Ask"),
+                    color = tk.onPrimary,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
         }
     }
 }

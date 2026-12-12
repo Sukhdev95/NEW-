@@ -19,6 +19,12 @@ sealed interface AppRoute {
     data object Profile : AppRoute
 
     @Serializable
+    data object Analytics : AppRoute
+
+    @Serializable
+    data object Support : AppRoute
+
+    @Serializable
     data class Topics(
         val subjectName: String,
         val subjectDescription: String,

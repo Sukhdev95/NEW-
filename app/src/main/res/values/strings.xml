@@ -10,4 +10,9 @@
     <string name="font_size_cd">Adjust question text size</string>
     <string name="bookmark_cd">Bookmark question</string>
     <string name="filter_cd">Open filter options</string>
+    <string name="leaderboard_refresh_cd">Refresh leaderboard</string>
+    <string name="leaderboard_help_cd">XP formula information</string>
+    <string name="leaderboard_filter_test_cd">Filter leaderboard by test</string>
+    <string name="leaderboard_search_cd">Search aspirants</string>
+    <string name="support_cd">Open help and feedback</string>
 </resources>

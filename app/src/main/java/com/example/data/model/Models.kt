@@ -612,3 +612,135 @@ data class NotificationItem(
         }
     }
 }
+
+enum class LeaderboardPeriod(val rpcValue: String) {
+    WEEKLY("week"),
+    MONTHLY("month"),
+    ALL_TIME("all"),
+}
+
+enum class LeaderboardMetric {
+    XP,
+    SCORE,
+    ACCURACY,
+}
+
+@Serializable
+data class LeaderboardEntryDto(
+    val rank: Int = 0,
+    @SerialName("user_id")
+    val userId: String = "",
+    @SerialName("display_name")
+    val displayName: String? = null,
+    @SerialName("tests_completed")
+    val testsCompleted: Int = 0,
+    @SerialName("total_obtained_marks")
+    val totalObtainedMarks: Double = 0.0,
+    @SerialName("total_max_marks")
+    val totalMaxMarks: Double = 0.0,
+    val percentage: Double = 0.0,
+    val accuracy: Double = 0.0,
+    @SerialName("total_correct")
+    val totalCorrect: Int = 0,
+    @SerialName("total_wrong")
+    val totalWrong: Int = 0,
+    @SerialName("total_attempted")
+    val totalAttempted: Int = 0,
+    @SerialName("avg_time_seconds")
+    val avgTimeSeconds: Int = 0,
+    @SerialName("xp_points")
+    val xpPoints: Int = 0,
+    @SerialName("is_current_user")
+    val isCurrentUser: Boolean = false,
+)
+
+@Serializable
+data class LeaderboardRpcResponseDto(
+    val period: String = "all",
+    @SerialName("test_id")
+    val testId: String? = null,
+    @SerialName("total_participants")
+    val totalParticipants: Int = 0,
+    val entries: List<LeaderboardEntryDto> = emptyList(),
+    @SerialName("my_entry")
+    val myEntry: LeaderboardEntryDto? = null,
+)
+
+data class LeaderboardEntry(
+    val rank: Int,
+    val userId: String,
+    val displayName: String,
+    val testsCompleted: Int,
+    val totalObtainedMarks: Double,
+    val totalMaxMarks: Double,
+    val percentage: Double,
+    val accuracy: Double,
+    val totalCorrect: Int,
+    val totalWrong: Int,
+    val totalAttempted: Int,
+    val avgTimeSeconds: Int,
+    val xpPoints: Int,
+    val isCurrentUser: Boolean,
+) {
+    val initials: String
+        get() {
+            val parts = displayName.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+            return when {
+                parts.isEmpty() -> "S"
+                parts.size == 1 -> parts[0].take(2).uppercase()
+                else -> "${parts.first().first()}${parts.last().first()}".uppercase()
+            }
+        }
+}
+
+data class LeaderboardBundle(
+    val period: LeaderboardPeriod,
+    val testId: String?,
+    val totalParticipants: Int,
+    val entries: List<LeaderboardEntry>,
+    val myEntry: LeaderboardEntry?,
+    val isGlobalRpcAvailable: Boolean,
+)
+
+enum class SupportCategory(val apiValue: String) {
+    BUG("bug"),
+    QUESTION_ERROR("question_error"),
+    SUGGESTION("suggestion"),
+    ACCOUNT_HELP("account_help");
+
+    companion object {
+        fun fromApi(value: String?): SupportCategory =
+            entries.firstOrNull { it.apiValue == value } ?: BUG
+    }
+}
+
+@Serializable
+data class SupportFeedbackDto(
+    val id: String = "",
+    @SerialName("user_id")
+    val userId: String? = null,
+    val category: String = "bug",
+    val subject: String = "",
+    val message: String = "",
+    @SerialName("screen_context")
+    val screenContext: String? = null,
+    val status: String = "open",
+    @SerialName("created_at")
+    val createdAt: String? = null,
+)
+
+data class SupportFeedbackItem(
+    val id: String,
+    val category: SupportCategory,
+    val subject: String,
+    val message: String,
+    val status: String,
+    val createdAt: String?,
+)
+
+data class SupportHistoryBundle(
+    val items: List<SupportFeedbackItem>,
+    val isBackendReady: Boolean,
+)
+
+

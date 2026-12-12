@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Insights
@@ -28,18 +29,25 @@ import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,14 +57,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.model.PerformanceAnalyticsBundle
 import com.example.data.model.SubjectAnalyticsItem
 import com.example.data.model.TrendAttemptDto
 import com.example.data.model.UiState
 import com.example.data.prefs.AppLanguage
+import com.example.data.repository.AnalyticsRevisionRepository
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.ErrorStateView
 import com.example.ui.components.LoadingStateView
@@ -64,6 +75,71 @@ import com.example.ui.components.formatIsoDate
 import com.example.ui.components.formatMarks
 import com.example.ui.theme.TestKoshColors
 import com.example.ui.theme.TestKoshTheme
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AnalyticsScreen(
+    repository: AnalyticsRevisionRepository,
+    language: AppLanguage,
+    onBack: () -> Unit,
+) {
+    val tk = TestKoshTheme.colors
+    val scope = rememberCoroutineScope()
+    var state by remember { mutableStateOf<UiState<PerformanceAnalyticsBundle>>(UiState.Loading) }
+
+    fun load() {
+        scope.launch {
+            state = UiState.Loading
+            state = runCatching { repository.loadPerformanceAnalytics() }
+                .fold(
+                    onSuccess = { UiState.Success(it) },
+                    onFailure = { UiState.Error(it.message ?: "Failed to load analytics") },
+                )
+        }
+    }
+
+    LaunchedEffect(Unit) { load() }
+
+    Scaffold(
+        containerColor = tk.background,
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = tk.surface,
+                    titleContentColor = tk.primary,
+                ),
+                navigationIcon = {
+                    IconButton(onClick = onBack, modifier = Modifier.testTag("analytics_back_button")) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = stringResource(R.string.back_cd),
+                            tint = tk.primary,
+                        )
+                    }
+                },
+                title = {
+                    Text(
+                        text = language.text("प्रदर्शन विश्लेषण", "Performance Analytics"),
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+            )
+        },
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+        ) {
+            AnalyticsTab(
+                state = state,
+                language = language,
+                onRetry = ::load,
+            )
+        }
+    }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

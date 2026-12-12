@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.model.AttemptHistoryItem
 import com.example.data.model.DashboardData
+import com.example.data.model.LeaderboardBundle
+import com.example.data.model.LeaderboardMetric
+import com.example.data.model.LeaderboardPeriod
 import com.example.data.model.PerformanceAnalyticsBundle
 import com.example.data.model.SubjectCatalogItem
 import com.example.data.model.TestListItem
@@ -11,6 +14,7 @@ import com.example.data.model.UiState
 import com.example.data.repository.AnalyticsRevisionRepository
 import com.example.data.repository.CatalogRepository
 import com.example.data.repository.DashboardRepository
+import com.example.data.repository.LeaderboardRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,6 +24,7 @@ class HomeViewModel(
     private val dashboardRepository: DashboardRepository,
     private val catalogRepository: CatalogRepository,
     private val analyticsRepository: AnalyticsRevisionRepository,
+    private val leaderboardRepository: LeaderboardRepository,
 ) : ViewModel() {
 
     private val _dashboardState = MutableStateFlow<UiState<DashboardData>>(UiState.Loading)
@@ -40,6 +45,18 @@ class HomeViewModel(
     private val _analyticsState = MutableStateFlow<UiState<PerformanceAnalyticsBundle>>(UiState.Loading)
     val analyticsState: StateFlow<UiState<PerformanceAnalyticsBundle>> = _analyticsState.asStateFlow()
 
+    private val _leaderboardPeriod = MutableStateFlow(LeaderboardPeriod.ALL_TIME)
+    val leaderboardPeriod: StateFlow<LeaderboardPeriod> = _leaderboardPeriod.asStateFlow()
+
+    private val _leaderboardMetric = MutableStateFlow(LeaderboardMetric.XP)
+    val leaderboardMetric: StateFlow<LeaderboardMetric> = _leaderboardMetric.asStateFlow()
+
+    private val _selectedLeaderboardTestId = MutableStateFlow<String?>(null)
+    val selectedLeaderboardTestId: StateFlow<String?> = _selectedLeaderboardTestId.asStateFlow()
+
+    private val _leaderboardState = MutableStateFlow<UiState<LeaderboardBundle>>(UiState.Loading)
+    val leaderboardState: StateFlow<UiState<LeaderboardBundle>> = _leaderboardState.asStateFlow()
+
     init {
         refreshAll()
     }
@@ -51,6 +68,7 @@ class HomeViewModel(
         loadMyTests()
         loadMyResults()
         loadAnalytics()
+        loadLeaderboard()
     }
 
     fun loadDashboard() {
@@ -115,6 +133,36 @@ class HomeViewModel(
                     onSuccess = { UiState.Success(it) },
                     onFailure = { UiState.Error(it.message ?: "Failed to load analytics") },
                 )
+        }
+    }
+
+    fun setLeaderboardPeriod(period: LeaderboardPeriod) {
+        if (_leaderboardPeriod.value == period) return
+        _leaderboardPeriod.value = period
+        loadLeaderboard()
+    }
+
+    fun setLeaderboardMetric(metric: LeaderboardMetric) {
+        _leaderboardMetric.value = metric
+    }
+
+    fun setLeaderboardTestFilter(testId: String?) {
+        if (_selectedLeaderboardTestId.value == testId) return
+        _selectedLeaderboardTestId.value = testId
+        loadLeaderboard()
+    }
+
+    fun loadLeaderboard() {
+        val period = _leaderboardPeriod.value
+        val testId = _selectedLeaderboardTestId.value
+        viewModelScope.launch {
+            _leaderboardState.value = UiState.Loading
+            _leaderboardState.value = runCatching {
+                leaderboardRepository.loadLeaderboard(period = period, testId = testId)
+            }.fold(
+                onSuccess = { UiState.Success(it) },
+                onFailure = { UiState.Error(it.message ?: "Failed to load leaderboard") },
+            )
         }
     }
 }
