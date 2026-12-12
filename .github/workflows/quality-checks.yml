@@ -1,0 +1,84 @@
+name: TestKosh Quality Checks
+
+on:
+  push:
+    branches:
+      - main
+      - phase-1-bug-fixes
+      - clean-structure
+      - assistant-work
+      - quality-hardening-batch-2026-12
+      - project-quality-batch-2026-12
+    paths:
+      - 'apps/student_app/**'
+      - 'apps/admin_web/**'
+      - 'supabase/**'
+      - '.github/workflows/quality-checks.yml'
+  pull_request:
+    paths:
+      - 'apps/student_app/**'
+      - 'apps/admin_web/**'
+      - 'supabase/**'
+      - '.github/workflows/quality-checks.yml'
+      - 'docs/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testkosh-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  admin-web:
+    name: Admin Web Build and Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/admin_web/package-lock.json
+      - name: Install Admin Web dependencies
+        working-directory: apps/admin_web
+        run: npm ci
+      - name: Build Admin Web
+        working-directory: apps/admin_web
+        run: npm run build
+      - name: Run Admin Web lint
+        working-directory: apps/admin_web
+        run: npm run lint
+
+  student-app:
+    name: Flutter Analyze, Tests and Android Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+      - name: Install Flutter dependencies
+        working-directory: apps/student_app
+        run: flutter pub get
+      - name: Analyze Flutter code
+        working-directory: apps/student_app
+        run: flutter analyze --no-fatal-infos
+      - name: Run Flutter tests
+        working-directory: apps/student_app
+        run: flutter test
+      - name: Build Android debug APK
+        working-directory: apps/student_app
+        run: flutter build apk --debug

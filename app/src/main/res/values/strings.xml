@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TestKosh</string>
+    <string name="logo_cd">TestKosh logo</string>
+    <string name="notifications_cd">Notifications</string>
+    <string name="profile_cd">Profile</string>
+    <string name="back_cd">Navigate back</string>
+    <string name="clear_search_cd">Clear search</string>
+    <string name="translate_qa_cd">Toggle question language</string>
+    <string name="font_size_cd">Adjust question text size</string>
+    <string name="bookmark_cd">Bookmark question</string>
+    <string name="filter_cd">Open filter options</string>
+</resources>
